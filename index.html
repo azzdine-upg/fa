@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لعبة رفيف 💖</title>
+  <style>
+    body { 
+      margin:0; 
+      background: linear-gradient(to top, #ffb6c1, #ffe6f2); 
+      font-family: 'Tahoma'; 
+      overflow:hidden; 
+      text-align:center;
+    }
+    canvas { 
+      background:#fff0f5; 
+      display:block; 
+      margin:10px auto; 
+      border:3px solid pink; 
+      border-radius:10px; 
+    }
+    h1 { color:#d63384; }
+
+    #controls {
+      display:flex;
+      justify-content:center;
+      margin-top:10px;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn {
+      width:60px;
+      height:60px;
+      background:pink;
+      border:none;
+      border-radius:50%;
+      font-size:24px;
+      cursor:pointer;
+      box-shadow:0 3px 6px rgba(0,0,0,0.2);
+    }
+    .btn:active { background:#ff80aa; }
+
+    /* رسالة النهاية */
+    #finalMessage {
+      position:fixed;
+      top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.7);
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:20px;
+      padding:30px;
+      text-align:center;
+      line-height:1.8;
+      display:none;
+    }
+    #finalBox {
+      background:#ffb6c1;
+      color:#5a0033;
+      padding:25px;
+      border-radius:15px;
+      max-width:550px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.3);
+      animation: pop 1s ease;
+      white-space:pre-line; /* يحافظ على الأسطر */
+    }
+    @keyframes pop {
+      from {transform:scale(0.5); opacity:0;}
+      to {transform:scale(1); opacity:1;}
+    }
+  </style>
+</head>
+<body>
+  <h1>🎀 لعبة رفيف 🎀</h1>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+  <div id="controls">
+    <button class="btn" onclick="move('up')">⬆️</button>
+    <div>
+      <button class="btn" onclick="move('left')">⬅️</button>
+      <button class="btn" onclick="move('down')">⬇️</button>
+      <button class="btn" onclick="move('right')">➡️</button>
+    </div>
+  </div>
+
+  <!-- رسالة النهاية -->
+  <div id="finalMessage">
+    <div id="finalBox"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let player = {x:280, y:350, size:30, speed:20};
+
+    let hearts = [];
+    for(let i=0;i<5;i++){
+      hearts.push({
+        x:Math.random()*550, 
+        y:Math.random()*300, 
+        size:20, 
+        collected:false
+      });
+    }
+
+    let messages = [
+      "أحبك يا رفيف 💖",
+      "أنتِ أجمل ما في حياتي 🌹",
+      "قلبك هو عالمي ✨",
+      "رفيف، أنتِ كل أحلامي 💕",
+      "أنتِ البداية والنهاية في قلبي 💍"
+    ];
+
+    let score = 0;
+
+    function drawPlayer(){
+      ctx.font = player.size+"px Arial";
+      ctx.fillText("💗", player.x, player.y);
+    }
+
+    function drawHearts(){
+      hearts.forEach((h)=>{
+        if(!h.collected){
+          ctx.font = h.size+"px Arial";
+          ctx.fillText("❤️", h.x, h.y);
+        }
+      });
+    }
+
+    function checkCollision(){
+      hearts.forEach((h)=>{
+        if(!h.collected && Math.abs(player.x-h.x)<30 && Math.abs(player.y-h.y)<30){
+          h.collected=true;
+          alert(messages[score]); 
+          score++;
+          if(score===hearts.length){
+            setTimeout(()=>{
+              showFinalMessage();
+            },500);
+          }
+        }
+      });
+    }
+
+    function gameLoop(){
+      ctx.clearRect(0,0,600,400);
+      drawPlayer();
+      drawHearts();
+      checkCollision();
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", e=>{
+      if(e.key==="ArrowLeft" && player.x>0) player.x-=player.speed;
+      if(e.key==="ArrowRight" && player.x<570) player.x+=player.speed;
+      if(e.key==="ArrowUp" && player.y>30) player.y-=player.speed;
+      if(e.key==="ArrowDown" && player.y<370) player.y+=player.speed;
+    });
+
+    function move(dir){
+      if(dir==="left" && player.x>0) player.x-=player.speed;
+      if(dir==="right" && player.x<570) player.x+=player.speed;
+      if(dir==="up" && player.y>30) player.y-=player.speed;
+      if(dir==="down" && player.y<370) player.y+=player.speed;
+    }
+
+    // كتابة الرسالة حرف حرف
+    function showFinalMessage(){
+      const box = document.getElementById("finalBox");
+      const msg = 
+`💖 رفيف 💖
+
+شكراً على كل مبادراتك الجميلة وطيبة قلبك 🌹  
+وجودك بالنسبة لي أجمل هدية من ربي ✨  
+أنا فخور فيك دايمًا، وبقدّر تعبك وإصرارك 🙏  
+واثق إنك رح تتألقي في الامتحانات وتكوني الأولى 🌟  
+
+تذكري يا رفيف: إنتِ مصدر سعادتي، ونوري اللي ما بينطفئ أبداً 🌷  
+🚀 توكلي على الله، ونجاحك مضمون بإذن الله 💯`;
+
+      document.getElementById("finalMessage").style.display="flex";
+      box.innerHTML = "";
+      let i = 0;
+      function typeWriter(){
+        if(i < msg.length){
+          box.innerHTML += msg.charAt(i);
+          i++;
+          setTimeout(typeWriter, 60); // سرعة الكتابة
+        }
+      }
+      typeWriter();
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
